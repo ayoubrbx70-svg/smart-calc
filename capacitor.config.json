@@ -1,9 +1,8 @@
 {
   "appId": "com.ayoub.smartcalc",
-  "Smart Ai Calc": "Smart AI Calc",
+  "appName": "Smart AI Calc",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
   }
 }
-
