@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آلة حاسبة ذكية AI</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --text: #f8fafc;
+      --btn: #334155;
+      --btn-op: #0284c7;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 15px; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .container {
+      width: 100%; max-width: 400px; background: var(--card);
+      border-radius: 20px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .header h2 { margin: 0; font-size: 18px; color: var(--accent); }
+    .ai-box {
+      background: #0f172a; border: 1px solid var(--accent2); border-radius: 12px;
+      padding: 8px; margin-bottom: 12px; display: flex; gap: 6px;
+    }
+    .ai-box input {
+      flex: 1; background: transparent; border: none; color: #fff;
+      font-size: 14px; outline: none;
+    }
+    .ai-box button {
+      background: var(--accent2); color: #fff; border: none; border-radius: 8px;
+      padding: 6px 12px; font-weight: bold; cursor: pointer;
+    }
+    .display {
+      background: #0b1120; border-radius: 12px; padding: 12px; text-align: left;
+      margin-bottom: 12px; min-height: 75px; display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .prev { color: #94a3b8; font-size: 13px; min-height: 18px; word-break: break-all; }
+    .curr { color: #fff; font-size: 28px; font-weight: bold; word-break: break-all; }
+    .quick-tools {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .quick-tools button {
+      background: #1e3a8a; color: #e0f2fe; border: none; border-radius: 8px;
+      padding: 8px 4px; font-size: 12px; cursor: pointer;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    button.key {
+      background: var(--btn); color: var(--text); border: none; border-radius: 12px;
+      padding: 15px; font-size: 18px; font-weight: bold; cursor: pointer;
+      transition: transform 0.08s;
+    }
+    button.key:active { transform: scale(0.95); }
+    button.op { background: var(--btn-op); }
+    button.eq { background: linear-gradient(135deg, var(--accent), var(--accent2)); grid-column: span 2; }
+    button.clr { background: #dc2626; }
+    .history {
+      margin-top: 14px; background: #0f172a; border-radius: 12px; padding: 10px;
+      max-height: 120px; overflow-y: auto; font-size: 13px;
+    }
+    .history-title { color: #94a3b8; font-size: 12px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .hist-item { border-bottom: 1px solid #1e293b; padding: 4px 0; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>حاسبة ذكية AI ⚡</h2>
+    </div>
+
+    <!-- صندوق الذكاء الاصطناعي -->
+    <div class="ai-box">
+      <input type="text" id="aiInput" placeholder="اكتب مثلاً: 20% من 8000 أو نصف 5000">
+      <button onclick="solveAI()">احسب</button>
+    </div>
+
+    <!-- شاشة العرض -->
+    <div class="display">
+      <div class="prev" id="prev"></div>
+      <div class="curr" id="curr">0</div>
+    </div>
+
+    <!-- أزرار اختصار ذكية -->
+    <div class="quick-tools">
+      <button onclick="calcPercent(1)">عمولة 1%</button>
+      <button onclick="calcPercent(10)">خصم 10%</button>
+      <button onclick="calcPercent(20)">ربح 20%</button>
+    </div>
+
+    <!-- لوحة الأرقام -->
+    <div class="grid">
+      <button class="key clr" onclick="clearAll()">C</button>
+      <button class="key" onclick="delChar()">⌫</button>
+      <button class="key op" onclick="append('%')">%</button>
+      <button class="key op" onclick="append('/')">÷</button>
+
+      <button class="key" onclick="append('7')">7</button>
+      <button class="key" onclick="append('8')">8</button>
+      <button class="key" onclick="append('9')">9</button>
+      <button class="key op" onclick="append('*')">×</button>
+
+      <button class="key" onclick="append('4')">4</button>
+      <button class="key" onclick="append('5')">5</button>
+      <button class="key" onclick="append('6')">6</button>
+      <button class="key op" onclick="append('-')">-</button>
+
+      <button class="key" onclick="append('1')">1</button>
+      <button class="key" onclick="append('2')">2</button>
+      <button class="key" onclick="append('3')">3</button>
+      <button class="key op" onclick="append('+')">+</button>
+
+      <button class="key" onclick="append('0')">0</button>
+      <button class="key" onclick="append('.')">.</button>
+      <button class="key eq" onclick="calculate()">=</button>
+    </div>
+
+    <!-- سجل العمليات -->
+    <div class="history">
+      <div class="history-title">
+        <span>السجل</span>
+        <span style="cursor:pointer;color:#f87171" onclick="clearHistory()">مسح</span>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <script>
+    let expr = "";
+    const currEl = document.getElementById("curr");
+    const prevEl = document.getElementById("prev");
+    const histList = document.getElementById("histList");
+
+    function updateDisplay() {
+      currEl.innerText = expr || "0";
+    }
+    function append(val) {
+      expr += val;
+      updateDisplay();
+    }
+    function clearAll() {
+      expr = "";
+      prevEl.innerText = "";
+      updateDisplay();
+    }
+    function delChar() {
+      expr = expr.slice(0, -1);
+      updateDisplay();
+    }
+    function addHistory(text, res) {
+      const div = document.createElement("div");
+      div.className = "hist-item";
+      div.innerText = `${text} = ${res}`;
+      histList.prepend(div);
+    }
+    function clearHistory() {
+      histList.innerHTML = "";
+    }
+    function calculate() {
+      if (!expr) return;
+      try {
+        let safeExpr = expr.replace(/%/g, "/100");
+        let res = Function('"use strict";return (' + safeExpr + ')')();
+        res = Number.isInteger(res) ? res : parseFloat(res.toFixed(4));
+        prevEl.innerText = expr;
+        addHistory(expr, res);
+        expr = String(res);
+        updateDisplay();
+      } catch {
+        currEl.innerText = "خطأ";
+      }
+    }
+    function calcPercent(p) {
+      let num = parseFloat(expr || currEl.innerText);
+      if (isNaN(num)) return;
+      let res = parseFloat(((num * p) / 100).toFixed(2));
+      prevEl.innerText = `${p}% من ${num}`;
+      addHistory(`${p}% من ${num}`, res);
+      expr = String(res);
+      updateDisplay();
+    }
+    // محلل ذكي محلي باللغة العربية
+    function solveAI() {
+      let q = document.getElementById("aiInput").value.trim();
+      if (!q) return;
+      let nums = q.match(/\d+(\.\d+)?/g);
+      let res = null;
+
+      if (q.includes("من") && q.includes("%") && nums && nums.length >= 2) {
+        res = (parseFloat(nums[0]) / 100) * parseFloat(nums[1]);
+      } else if ((q.includes("نصف") || q.includes("نص")) && nums) {
+        res = parseFloat(nums[0]) / 2;
+      } else if (q.includes("ربع") && nums) {
+        res = parseFloat(nums[0]) / 4;
+      } else if (q.includes("ضعف") && nums) {
+        res = parseFloat(nums[0]) * 2;
+      } else if ((q.includes("باقي") || q.includes("طرح") || q.includes("صرفت")) && nums && nums.length >= 2) {
+        res = parseFloat(nums[0]) - parseFloat(nums[1]);
+      } else {
+        let clean = q.replace(/[^\d+\-*/().]/g, "");
+        try { res = Function('"use strict";return (' + clean + ')')(); } catch {}
+      }
+
+      if (res !== null && !isNaN(res)) {
+        res = Number.isInteger(res) ? res : parseFloat(res.toFixed(2));
+        prevEl.innerText = "AI: " + q;
+        addHistory(q, res);
+        expr = String(res);
+        updateDisplay();
+      } else {
+        prevEl.innerText = "لم أفهم، جرب: 20% من 8000";
+      }
+    }
+  </script>
+</body>
+</html>
+
